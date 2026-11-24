@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마피아42 리플레이 분석기</title>
+<meta name="description" content="AI를 이용하여 마피아42의 리플레이를 분석하는 Chrome 확장 프로그램">
+<link rel="icon" href="icon.png">
+<style>
+  :root{--bg:#0e0f14;--surface:#161820;--border:#2a2d3e;--accent:#c8a96e;--text:#d6d8e0;--muted:#8a8ea2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Malgun Gothic",sans-serif;line-height:1.7}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  header{text-align:center;padding:64px 0 40px}
+  header img{width:80px;height:80px;border-radius:16px}
+  h1{margin:16px 0 8px;color:var(--accent)}
+  p.lead{color:var(--muted);margin:0 0 24px}
+  .btn{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--accent);color:#0e0f14;font-weight:700;text-decoration:none;margin:4px}
+  .btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:16px 0}
+  h2{margin-top:0;font-size:1.15rem;color:var(--accent)}
+  code{background:#0e0f14;padding:2px 6px;border-radius:4px}
+  a{color:var(--accent)}
+  li{margin:4px 0}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:32px 0 48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.png" alt="아이콘">
+    <h1>마피아42 리플레이 분석기</h1>
+    <p class="lead">리플레이 페이지에서 한 번의 클릭으로 AI가 게임 흐름을 한국어로 분석합니다.</p>
+    <a class="btn" href="https://github.com/ATMnou/Mafia42ReplayAnalysis">GitHub 저장소</a>
+    <a class="btn alt" href="https://github.com/ATMnou/Mafia42ReplayAnalysis/raw/main/MafiaReplayAI_Chrome.zip">확장 프로그램 다운로드</a>
+  </header>
+
+  <section>
+    <h2>주요 기능</h2>
+    <ul>
+      <li>마피아42 리플레이 페이지에서 채팅 로그와 유저 정보 자동 수집</li>
+      <li>시스템 메시지 / 일반 채팅 / 메가폰 구분, 직업 아이콘 인식</li>
+      <li>OpenRouter 모델을 이용한 한국어 AI 분석 요약</li>
+      <li>형사 등 신규 직업 지원</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>설치 방법</h2>
+    <ol>
+      <li>위 버튼으로 <code>MafiaReplayAI_Chrome.zip</code>을 받아 압축을 풉니다.</li>
+      <li>Chrome에서 <code>chrome://extensions</code>를 열고 <b>개발자 모드</b>를 켭니다.</li>
+      <li><b>압축해제된 확장 프로그램을 로드합니다</b>로 폴더를 선택합니다.</li>
+      <li>옵션 페이지에서 OpenRouter API 키를 입력합니다.</li>
+      <li><code>mafia42.com/history/…</code> 리플레이 페이지에서 분석을 실행합니다.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>주의 사항</h2>
+    <ul>
+      <li>게임 로그가 길어 입력 토큰이 많이 소모될 수 있으니 모델 비용에 유의하세요.</li>
+      <li>이 프로젝트는 마피아42에서 만들거나 승인하지 않은 독립 프로젝트입니다.</li>
+    </ul>
+  </section>
+
+  <footer>오픈 소스 · 버그 리포트와 PR 환영 · <a href="https://github.com/ATMnou/Mafia42ReplayAnalysis/blob/main/MafiaReplayAI_Chrome/PRIVACY_POLICY.md">개인정보 처리방침</a></footer>
+</div>
+</body>
+</html>

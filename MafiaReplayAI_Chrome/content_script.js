@@ -472,6 +472,7 @@
     .m42-job-gangster { --m42-job-color: #6ab20a; }
     .m42-job-reporter { --m42-job-color: #aab1c1; }
     .m42-job-detective { --m42-job-color: #f27d16; }
+    .m42-job-inspector { --m42-job-color: #87c0a3; }
     .m42-job-ghoul { --m42-job-color: #8e665a; }
     .m42-job-terrorlist,
     .m42-job-terrorist { --m42-job-color: #b800b0; }
@@ -636,6 +637,7 @@
       gangster: "건달",
       reporter: "기자",
       detective: "사립탐정",
+      inspector: "형사",
       ghoul: "도굴꾼",
       terrorlist: "테러리스트",
       priest: "성직자",
