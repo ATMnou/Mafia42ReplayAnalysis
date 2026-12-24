@@ -26,7 +26,10 @@ const DEFAULT_MODEL = "google/gemma-4-26b-a4b-it:free";
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === "ANALYZE") {
+    // 추론이 길어져도 서비스 워커가 유휴 종료되지 않도록 유지
+    const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo(() => {}), 20000);
     handleAnalyze(msg.url, sender.tab?.id)
+      .finally(() => clearInterval(keepAlive))
       .then(sendResponse)
       .catch((err) => sendResponse({ success: false, error: err.message }));
     return true; // 비동기 응답
@@ -241,7 +244,7 @@ async function loadContext(cultMode) {
 //  5단계: OpenRouter AI 분석
 // ══════════════════════════════════════════════
 
-async function analyzeWithAI(logText, contextText, apiKey, model) {
+async function analyzeWithAI(logText, contextText, apiKey, model, effort) {
   const res = await fetch(OPENROUTER_URL, {
     method: "POST",
     headers: {
@@ -261,8 +264,8 @@ Here are the chat logs and user information:\n\n${logText}
 Respond in Korean. Do not include any meta phrases or speculative language.`,
         },
       ],
-      max_tokens: 2048,
       temperature: 0.3,
+      ...(effort ? { reasoning: { effort } } : {}),
     }),
   });
 
@@ -285,7 +288,7 @@ Respond in Korean. Do not include any meta phrases or speculative language.`,
 
 async function handleAnalyze(replayUrl, tabId) {
   // ── API 키 확인 ────────────────────────────
-  const { openrouterKey, selectedModel } = await chrome.storage.sync.get(["openrouterKey", "selectedModel"]);
+  const { openrouterKey, selectedModel, reasoningEffort } = await chrome.storage.sync.get(["openrouterKey", "selectedModel", "reasoningEffort"]);
   if (!openrouterKey) {
     return { success: false, noKey: true, error: "API 키가 설정되지 않았습니다." };
   }
@@ -308,7 +311,7 @@ async function handleAnalyze(replayUrl, tabId) {
   // ── Step 2: AI 분석 요청 ───────────────────
   sendStep(tabId, 2);
   const contextText = await loadContext(cultMode);
-  const analysisText = await analyzeWithAI(logText, contextText, openrouterKey, model);
+  const analysisText = await analyzeWithAI(logText, contextText, openrouterKey, model, reasoningEffort);
 
   // ── Step 3: 결과 처리 ─────────────────────
   sendStep(tabId, 3);

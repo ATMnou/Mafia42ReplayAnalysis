@@ -489,6 +489,7 @@
     .m42-job-paparazzi { --m42-job-color: #df86b7; }
     .m42-job-hypnotist { --m42-job-color: #745386; }
     .m42-job-fortuneteller { --m42-job-color: #514e75; }
+    .m42-job-stenographer { --m42-job-color: #7fb5b0; }
 
     .m42-job-cultleader { --m42-job-color: #b5a888; }
     .m42-job-fanatic { --m42-job-color: #563c18; }
@@ -653,6 +654,7 @@
       paparazzi: "파파라치",
       hypnotist: "최면술사",
       fortuneteller: "점쟁이",
+      stenographer: "속기사",
       cultleader: "교주",
       fanatic: "광신도",
     };

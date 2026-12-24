@@ -9,6 +9,7 @@ const apiKeyInput = document.getElementById("api-key-input");
 const toggleMaskBtn = document.getElementById("toggle-mask-btn");
 const eyeIcon = document.getElementById("eye-icon");
 const modelSelect = document.getElementById("model-select");
+const effortSelect = document.getElementById("effort-select");
 const saveBtn = document.getElementById("save-btn");
 const keyPreviewWrap = document.getElementById("key-preview-wrap");
 const keyPreviewText = document.getElementById("key-preview-text");
@@ -34,7 +35,7 @@ const ICON_ERROR = `<path d="M7.5 4v4M7.5 10.5v.5"/><circle cx="7.5" cy="7.5" r=
 //  초기화: 저장된 값 불러오기
 // ══════════════════════════════════════════════
 async function init() {
-  const { openrouterKey, selectedModel } = await chrome.storage.sync.get(["openrouterKey", "selectedModel"]);
+  const { openrouterKey, selectedModel, reasoningEffort } = await chrome.storage.sync.get(["openrouterKey", "selectedModel", "reasoningEffort"]);
 
   if (openrouterKey) {
     showKeyPreview(openrouterKey);
@@ -43,7 +44,34 @@ async function init() {
   if (selectedModel) {
     modelSelect.value = selectedModel;
   }
+
+  effortSelect.value = reasoningEffort || "";
+  refreshEffortOptions();
 }
+
+// 모델별 지원 추론 강도 (OpenRouter 모델 목록 기준). 조회 실패 시 모든 값을 허용한다.
+const modelsPromise = fetch("https://openrouter.ai/api/v1/models")
+  .then((r) => (r.ok ? r.json() : null))
+  .then((j) => new Map((j?.data ?? []).map((m) => [m.id, m])))
+  .catch(() => new Map());
+
+async function refreshEffortOptions() {
+  const models = await modelsPromise;
+  const info = models.get(modelSelect.value);
+  for (const opt of effortSelect.options) {
+    if (!opt.value) continue; // "모델 기본값"은 항상 가능
+    let ok = true;
+    if (info) {
+      const r = info.reasoning;
+      ok = !!r && (!r.supported_efforts || r.supported_efforts.includes(opt.value));
+      if (r?.mandatory && opt.value === "none") ok = false;
+    }
+    opt.disabled = opt.hidden = !ok;
+  }
+  if (effortSelect.selectedOptions[0]?.disabled) effortSelect.value = "";
+}
+
+modelSelect.addEventListener("change", refreshEffortOptions);
 
 // ══════════════════════════════════════════════
 //  키 미리보기 표시 / 숨기기
@@ -131,7 +159,7 @@ saveBtn.addEventListener("click", async () => {
   saveBtn.disabled = true;
 
   try {
-    const toSave = { selectedModel: modelValue };
+    const toSave = { selectedModel: modelValue, reasoningEffort: effortSelect.value };
     if (newKey) toSave.openrouterKey = newKey;
 
     await chrome.storage.sync.set(toSave);
@@ -141,7 +169,7 @@ saveBtn.addEventListener("click", async () => {
       showKeyPreview(newKey);
       showToast("설정이 저장되었습니다.", "success");
     } else {
-      showToast("모델 설정이 저장되었습니다.", "success");
+      showToast("모델 및 추론 설정이 저장되었습니다.", "success");
     }
   } catch (err) {
     showToast(`저장 실패: ${err.message}`, "error");

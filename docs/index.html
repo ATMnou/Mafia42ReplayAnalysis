@@ -4,67 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>마피아42 리플레이 분석기</title>
-<meta name="description" content="AI를 이용하여 마피아42의 리플레이를 분석하는 Chrome 확장 프로그램">
+<meta name="description" content="마피아42 리플레이 URL을 입력하면 AI가 게임 흐름을 분석합니다. (웹 버전)">
 <link rel="icon" href="icon.png">
+<link rel="stylesheet" href="jobs.css">
 <style>
-  :root{--bg:#0e0f14;--surface:#161820;--border:#2a2d3e;--accent:#c8a96e;--text:#d6d8e0;--muted:#8a8ea2}
+  :root{--bg:#0e0f14;--surface:#161820;--border:#2a2d3e;--accent:#c8a96e;--text:#d6d8e0;--muted:#8a8ea2;--danger:#e05c5c}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Malgun Gothic",sans-serif;line-height:1.7}
-  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-  header{text-align:center;padding:64px 0 40px}
-  header img{width:80px;height:80px;border-radius:16px}
-  h1{margin:16px 0 8px;color:var(--accent)}
-  p.lead{color:var(--muted);margin:0 0 24px}
-  .btn{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--accent);color:#0e0f14;font-weight:700;text-decoration:none;margin:4px}
-  .btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-  section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:16px 0}
-  h2{margin-top:0;font-size:1.15rem;color:var(--accent)}
-  code{background:#0e0f14;padding:2px 6px;border-radius:4px}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Malgun Gothic",sans-serif;line-height:1.65}
+  .wrap{max-width:780px;margin:0 auto;padding:0 16px 48px}
+  header{display:flex;align-items:center;gap:14px;padding:32px 0 16px}
+  header img{width:48px;height:48px;border-radius:10px}
+  h1{margin:0;font-size:1.4rem;color:var(--accent)}
+  header p{margin:0;color:var(--muted);font-size:.9rem}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:12px 0}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input,select,textarea{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;width:100%}
+  input[type=url]{flex:1;min-width:0;width:auto}
+  textarea{height:120px;font-family:monospace;font-size:.8rem}
+  button{background:var(--accent);color:#0e0f14;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+  button.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  button:disabled{opacity:.5;cursor:wait}
+  label{display:block;margin:12px 0 4px;color:var(--muted);font-size:.85rem}
+  details summary{cursor:pointer;color:var(--accent);font-weight:600}
+  .hint{color:var(--muted);font-size:.8rem}
+  code{background:var(--bg);padding:1px 5px;border-radius:4px}
+  .steps{display:grid;gap:6px}.step{color:var(--muted)}.step i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--border);margin-right:8px}
+  .step.active{color:var(--text)}.step.active i{background:var(--accent)}.step.done i{background:#4caf82}
+  .error{border:1px solid var(--danger);border-radius:8px;padding:12px;color:var(--danger)}
+  .winner{padding:10px;border-radius:8px;text-align:center;font-weight:700;margin-bottom:12px;border:1px solid var(--border)}
+  .winner.mafia{color:var(--danger)}.winner.citizen{color:#4caf82}
+  h3{color:var(--accent);font-size:1rem;margin:16px 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+  .pill{display:inline-block;padding:1px 10px;border-radius:99px;border:1px solid var(--job-color,#6b6f82);color:var(--job-color,#6b6f82);background:rgba(128,128,128,.12)}
+  .analysis{white-space:pre-wrap;word-break:break-word}
+  footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:24px}
   a{color:var(--accent)}
-  li{margin:4px 0}
-  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:32px 0 48px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <img src="icon.png" alt="아이콘">
-    <h1>마피아42 리플레이 분석기</h1>
-    <p class="lead">리플레이 페이지에서 한 번의 클릭으로 AI가 게임 흐름을 한국어로 분석합니다.</p>
-    <a class="btn" href="https://github.com/ATMnou/Mafia42ReplayAnalysis">GitHub 저장소</a>
-    <a class="btn alt" href="https://github.com/ATMnou/Mafia42ReplayAnalysis/raw/main/MafiaReplayAI_Chrome.zip">확장 프로그램 다운로드</a>
+    <img src="icon.png" alt="">
+    <div><h1>마피아42 리플레이 분석기</h1><p>리플레이 URL을 넣으면 AI가 게임 흐름을 분석합니다 · <a href="https://github.com/ATMnou/Mafia42ReplayAnalysis">GitHub</a> · <a href="https://github.com/ATMnou/Mafia42ReplayAnalysis/raw/main/MafiaReplayAI_Chrome.zip">Chrome 확장</a></p></div>
   </header>
 
-  <section>
-    <h2>주요 기능</h2>
-    <ul>
-      <li>마피아42 리플레이 페이지에서 채팅 로그와 유저 정보 자동 수집</li>
-      <li>시스템 메시지 / 일반 채팅 / 메가폰 구분, 직업 아이콘 인식</li>
-      <li>OpenRouter 모델을 이용한 한국어 AI 분석 요약</li>
-      <li>형사 등 신규 직업 지원</li>
-    </ul>
-  </section>
+  <div class="card">
+    <div class="row">
+      <input id="url" type="url" placeholder="https://mafia42.com/history/kr/...">
+      <button id="go">분석</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0">API 키는 이 브라우저의 localStorage에만 저장되며 OpenRouter로만 전송됩니다.</p>
+  </div>
 
-  <section>
-    <h2>설치 방법</h2>
-    <ol>
-      <li>위 버튼으로 <code>MafiaReplayAI_Chrome.zip</code>을 받아 압축을 풉니다.</li>
-      <li>Chrome에서 <code>chrome://extensions</code>를 열고 <b>개발자 모드</b>를 켭니다.</li>
-      <li><b>압축해제된 확장 프로그램을 로드합니다</b>로 폴더를 선택합니다.</li>
-      <li>옵션 페이지에서 OpenRouter API 키를 입력합니다.</li>
-      <li><code>mafia42.com/history/…</code> 리플레이 페이지에서 분석을 실행합니다.</li>
-    </ol>
-  </section>
+  <details class="card" id="settings">
+    <summary>설정 (API 키 / 모델 / 추론 강도 / 프록시)</summary>
+    <label for="key">OpenRouter API 키</label>
+    <input id="key" type="password" placeholder="sk-or-v1-..." autocomplete="off">
+    <label for="model">모델</label>
+    <select id="model">
+      <option value="google/gemma-4-31b-it:free">Gemma 4 31B IT (권장, 무료)</option>
+      <option value="google/gemma-4-31b-it">Gemma 4 31B IT (권장)</option>
+      <option value="google/gemma-3-27b-it">Gemma 3 27B IT</option>
+      <option value="~google/gemini-flash-latest">Gemini Flash Latest</option>
+      <option value="~anthropic/claude-haiku-latest">Claude Haiku Latest</option>
+      <option value="~openai/gpt-mini-latest">OpenAI GPT Mini Latest</option>
+      <option value="~moonshotai/kimi-latest">MoonshotAI Kimi Latest</option>
+      <option value="inception/mercury-2">Inception Mercury 2</option>
+      <option value="meta-llama/llama-4-scout">Meta LLaMA 4 Scout</option>
+      <option value="qwen/qwen3.5-27b">Qwen 3.5 27B</option>
+      <option value="openai/gpt-oss-20b">OpenAI GPT OSS 20B</option>
+      <option value="openai/gpt-oss-20b:free">OpenAI GPT OSS 20B (무료)</option>
+    </select>
+    <label for="effort">추론 강도 (Reasoning effort)</label>
+    <select id="effort">
+      <option value="">모델 기본값</option>
+      <option value="max">Max</option>
+      <option value="xhigh">XHigh</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+      <option value="minimal">Minimal</option>
+      <option value="none">None (추론 끄기)</option>
+    </select>
+    <p class="hint">선택한 모델이 지원하는 값만 표시됩니다. 높을수록 응답이 느려지고 출력 토큰 비용이 늘어납니다.</p>
+    <label for="proxy">CORS 프록시 URL (선택)</label>
+    <input id="proxy" type="text" placeholder="https://my-worker.workers.dev/?url=">
+    <p class="hint">마피아42 서버는 다른 사이트에서의 직접 호출을 허용하지 않습니다. 비워 두면 직접 호출 후 공개 프록시(corsproxy.io)를 시도합니다. 안정적으로 쓰려면 저장소의 <code>docs/worker/cors-proxy.js</code>를 Cloudflare Worker로 배포해 주소를 넣으세요.</p>
+    <div class="row" style="margin-top:12px"><button id="saveSettings">저장</button><button id="clearKey" class="alt">키 삭제</button><span id="saved" class="hint" style="align-self:center"></span></div>
+  </details>
 
-  <section>
-    <h2>주의 사항</h2>
-    <ul>
-      <li>게임 로그가 길어 입력 토큰이 많이 소모될 수 있으니 모델 비용에 유의하세요.</li>
-      <li>이 프로젝트는 마피아42에서 만들거나 승인하지 않은 독립 프로젝트입니다.</li>
-    </ul>
-  </section>
+  <details class="card" id="manual">
+    <summary>리플레이 HTML 직접 붙여넣기 (수집 실패 시)</summary>
+    <p class="hint">리플레이 페이지에서 개발자 도구(F12) → Elements → <code>&lt;html&gt;</code> 우클릭 → Copy outerHTML 한 내용을 붙여넣으세요.</p>
+    <textarea id="html" placeholder="<html>...</html>"></textarea>
+    <div style="margin-top:8px"><button id="goManual">이 HTML로 분석</button></div>
+  </details>
 
-  <footer>오픈 소스 · 버그 리포트와 PR 환영 · <a href="https://github.com/ATMnou/Mafia42ReplayAnalysis/blob/main/MafiaReplayAI_Chrome/PRIVACY_POLICY.md">개인정보 처리방침</a></footer>
+  <div class="card" id="status"><span class="hint">URL을 입력하고 분석을 누르세요.</span></div>
+  <footer>마피아42에서 만들거나 승인하지 않은 독립 프로젝트입니다.</footer>
 </div>
+<script src="app.js"></script>
 </body>
 </html>

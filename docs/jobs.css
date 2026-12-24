@@ -1,0 +1,47 @@
+.m42-job-spy { --job-color: #e3469d; }
+.m42-job-beastman { --job-color: #c27224; }
+.m42-job-madam { --job-color: #b20001; }
+.m42-job-thief { --job-color: #287cc7; }
+.m42-job-witch { --job-color: #b62be6; }
+.m42-job-scientist { --job-color: #f1fc77; }
+.m42-job-swindler { --job-color: #d0473f; }
+.m42-job-hitman { --job-color: #bfc3cb; }
+.m42-job-godfather { --job-color: #4d260d; }
+
+.m42-job-vigilante { --job-color: #192e6c; }
+.m42-job-agent { --job-color: #95c7ff; }
+.m42-job-doctor { --job-color: #f4f4fe; }
+.m42-job-soldier { --job-color: #0cb39f; }
+.m42-job-politician { --job-color: #008cae; }
+.m42-job-shaman { --job-color: #fdaf08; }
+.m42-job-couple { --job-color: #f2e3f6; }
+.m42-job-gangster { --job-color: #6ab20a; }
+.m42-job-reporter { --job-color: #aab1c1; }
+.m42-job-detective { --job-color: #f27d16; }
+.m42-job-inspector { --job-color: #87c0a3; }
+.m42-job-ghoul { --job-color: #8e665a; }
+.m42-job-terrorlist,
+.m42-job-terrorist { --job-color: #b800b0; }
+.m42-job-priest { --job-color: #5d5e6d; }
+.m42-job-prophet { --job-color: #cbb9b0; }
+.m42-job-judge { --job-color: #be4613; }
+.m42-job-nurse { --job-color: #ffadd5; }
+.m42-job-magician { --job-color: #8c87e4; }
+.m42-job-hacker { --job-color: #385a58; }
+.m42-job-mentalist { --job-color: #ff7f50; }
+.m42-job-mercenary { --job-color: #617041; }
+.m42-job-administrator { --job-color: #f6ff68; }
+.m42-job-cabal { --job-color: #242424; }
+.m42-job-paparazzi { --job-color: #df86b7; }
+.m42-job-hypnotist { --job-color: #745386; }
+.m42-job-fortuneteller { --job-color: #514e75; }
+.m42-job-stenographer { --job-color: #7fb5b0; }
+
+.m42-job-cultleader { --job-color: #b5a888; }
+.m42-job-fanatic { --job-color: #563c18; }
+
+.m42-job-mafia { --job-color: #e05c5c; }
+.m42-job-police { --job-color: #8bc0f0; }
+.m42-job-citizen,
+.m42-job-unknown { --job-color: #6b6f82; }
+
