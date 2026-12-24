@@ -62,20 +62,9 @@
     <label for="key">OpenRouter API 키</label>
     <input id="key" type="password" placeholder="sk-or-v1-..." autocomplete="off">
     <label for="model">모델</label>
-    <select id="model">
-      <option value="google/gemma-4-31b-it:free">Gemma 4 31B IT (권장, 무료)</option>
-      <option value="google/gemma-4-31b-it">Gemma 4 31B IT (권장)</option>
-      <option value="google/gemma-3-27b-it">Gemma 3 27B IT</option>
-      <option value="~google/gemini-flash-latest">Gemini Flash Latest</option>
-      <option value="~anthropic/claude-haiku-latest">Claude Haiku Latest</option>
-      <option value="~openai/gpt-mini-latest">OpenAI GPT Mini Latest</option>
-      <option value="~moonshotai/kimi-latest">MoonshotAI Kimi Latest</option>
-      <option value="inception/mercury-2">Inception Mercury 2</option>
-      <option value="meta-llama/llama-4-scout">Meta LLaMA 4 Scout</option>
-      <option value="qwen/qwen3.5-27b">Qwen 3.5 27B</option>
-      <option value="openai/gpt-oss-20b">OpenAI GPT OSS 20B</option>
-      <option value="openai/gpt-oss-20b:free">OpenAI GPT OSS 20B (무료)</option>
-    </select>
+    <select id="model"></select>
+    <input id="customModel" type="text" placeholder="예: anthropic/claude-haiku-5.5" aria-label="모델 ID 직접 입력" autocomplete="off" spellcheck="false" style="margin-top:8px" hidden>
+    <p class="hint">괄호 안은 100만 토큰당 입력 / 출력 가격입니다. 목록에 없는 모델은 "직접 입력…"에서 <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter 모델 ID</a>를 넣으세요.</p>
     <label for="effort">추론 강도 (Reasoning effort)</label>
     <select id="effort">
       <option value="">모델 기본값</option>
@@ -104,6 +93,7 @@
   <div class="card" id="status"><span class="hint">URL을 입력하고 분석을 누르세요.</span></div>
   <footer>마피아42에서 만들거나 승인하지 않은 독립 프로젝트입니다.</footer>
 </div>
+<script src="models.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

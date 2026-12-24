@@ -18,7 +18,7 @@ const AWS_ENDPOINTS = {
 };
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const DEFAULT_MODEL = "google/gemma-4-26b-a4b-it:free";
+const DEFAULT_MODEL = "google/gemma-4-31b-it:free";
 
 // ══════════════════════════════════════════════
 //  메시지 라우터

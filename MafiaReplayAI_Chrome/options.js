@@ -9,7 +9,9 @@ const apiKeyInput = document.getElementById("api-key-input");
 const toggleMaskBtn = document.getElementById("toggle-mask-btn");
 const eyeIcon = document.getElementById("eye-icon");
 const modelSelect = document.getElementById("model-select");
+const customModelInput = document.getElementById("custom-model-input");
 const effortSelect = document.getElementById("effort-select");
+const picker = createModelPicker({ select: modelSelect, custom: customModelInput, effort: effortSelect });
 const saveBtn = document.getElementById("save-btn");
 const keyPreviewWrap = document.getElementById("key-preview-wrap");
 const keyPreviewText = document.getElementById("key-preview-text");
@@ -42,36 +44,12 @@ async function init() {
   }
 
   if (selectedModel) {
-    modelSelect.value = selectedModel;
+    picker.setModel(selectedModel);
   }
 
   effortSelect.value = reasoningEffort || "";
-  refreshEffortOptions();
+  picker.refresh();
 }
-
-// 모델별 지원 추론 강도 (OpenRouter 모델 목록 기준). 조회 실패 시 모든 값을 허용한다.
-const modelsPromise = fetch("https://openrouter.ai/api/v1/models")
-  .then((r) => (r.ok ? r.json() : null))
-  .then((j) => new Map((j?.data ?? []).map((m) => [m.id, m])))
-  .catch(() => new Map());
-
-async function refreshEffortOptions() {
-  const models = await modelsPromise;
-  const info = models.get(modelSelect.value);
-  for (const opt of effortSelect.options) {
-    if (!opt.value) continue; // "모델 기본값"은 항상 가능
-    let ok = true;
-    if (info) {
-      const r = info.reasoning;
-      ok = !!r && (!r.supported_efforts || r.supported_efforts.includes(opt.value));
-      if (r?.mandatory && opt.value === "none") ok = false;
-    }
-    opt.disabled = opt.hidden = !ok;
-  }
-  if (effortSelect.selectedOptions[0]?.disabled) effortSelect.value = "";
-}
-
-modelSelect.addEventListener("change", refreshEffortOptions);
 
 // ══════════════════════════════════════════════
 //  키 미리보기 표시 / 숨기기
@@ -144,7 +122,7 @@ clearKeyBtn.addEventListener("click", async () => {
 // ══════════════════════════════════════════════
 saveBtn.addEventListener("click", async () => {
   const newKey = apiKeyInput.value.trim();
-  const modelValue = modelSelect.value;
+  const modelValue = picker.getModel();
 
   // 새 키가 입력된 경우 유효성 검사
   if (newKey) {
@@ -156,6 +134,13 @@ saveBtn.addEventListener("click", async () => {
     }
   }
 
+  const modelError = picker.validate();
+  if (modelError) {
+    showToast(modelError, "error");
+    customModelInput.focus();
+    return;
+  }
+
   saveBtn.disabled = true;
 
   try {
@@ -165,8 +150,10 @@ saveBtn.addEventListener("click", async () => {
     await chrome.storage.sync.set(toSave);
 
     // 키 미리보기 갱신
-    if (newKey) {
-      showKeyPreview(newKey);
+    if (newKey) showKeyPreview(newKey);
+    if (picker.isUnknown()) {
+      showToast("저장되었지만 OpenRouter 목록에 없는 모델입니다.", "error");
+    } else if (newKey) {
       showToast("설정이 저장되었습니다.", "success");
     } else {
       showToast("모델 및 추론 설정이 저장되었습니다.", "success");

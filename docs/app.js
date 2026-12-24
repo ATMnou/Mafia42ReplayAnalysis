@@ -169,7 +169,7 @@ function renderResult({ users, winningTeam, analysisText }) {
 async function run(fromHtml) {
   const key = store.get("m42_key").trim();
   if (!key) { renderError("OpenRouter API 키를 먼저 설정해 주세요."); $("settings").open = true; return; }
-  const model = store.get("m42_model") || $("model").value;
+  const model = store.get("m42_model") || RECOMMENDED_MODELS[0][0];
   $("go").disabled = $("goManual").disabled = true;
   try {
     let html;
@@ -192,45 +192,26 @@ async function run(fromHtml) {
   }
 }
 
-// 모델별 지원 추론 강도 (OpenRouter 모델 목록 기준). 조회 실패 시 모든 값을 허용한다.
-const modelsPromise = fetch("https://openrouter.ai/api/v1/models")
-  .then((r) => (r.ok ? r.json() : null))
-  .then((j) => new Map((j?.data ?? []).map((m) => [m.id, m])))
-  .catch(() => new Map());
-
-async function refreshEffortOptions() {
-  const models = await modelsPromise;
-  const info = models.get($("model").value);
-  for (const opt of $("effort").options) {
-    if (!opt.value) continue; // "모델 기본값"은 항상 가능
-    let ok = true;
-    if (info) {
-      const r = info.reasoning;
-      ok = !!r && (!r.supported_efforts || r.supported_efforts.includes(opt.value));
-      if (r?.mandatory && opt.value === "none") ok = false;
-    }
-    opt.disabled = opt.hidden = !ok;
-  }
-  if ($("effort").selectedOptions[0]?.disabled) $("effort").value = "";
-}
+const picker = createModelPicker({ select: $("model"), custom: $("customModel"), effort: $("effort") });
 
 function init() {
   $("key").value = store.get("m42_key");
   $("proxy").value = store.get("m42_proxy");
   const m = store.get("m42_model");
-  if (m) $("model").value = m;
+  if (m) picker.setModel(m);
   $("effort").value = store.get("m42_effort");
-  $("model").addEventListener("change", refreshEffortOptions);
-  refreshEffortOptions();
+  picker.refresh();
   $("saveSettings").onclick = () => {
     const k = $("key").value.trim();
     if (k && !k.startsWith("sk-or-")) { $("saved").textContent = "올바른 OpenRouter 키 형식이 아닙니다."; return; }
+    const modelError = picker.validate();
+    if (modelError) { $("saved").textContent = modelError; return; }
     if (k) store.set("m42_key", k); else store.del("m42_key");
-    store.set("m42_model", $("model").value);
+    store.set("m42_model", picker.getModel());
     store.set("m42_effort", $("effort").value);
     const p = $("proxy").value.trim();
     if (p) store.set("m42_proxy", p); else store.del("m42_proxy");
-    $("saved").textContent = "저장되었습니다. (이 브라우저에만 저장)";
+    $("saved").textContent = picker.isUnknown() ? "저장되었습니다. 단, OpenRouter 목록에 없는 모델입니다." : "저장되었습니다. (이 브라우저에만 저장)";
   };
   $("clearKey").onclick = () => { store.del("m42_key"); $("key").value = ""; $("saved").textContent = "API 키가 삭제되었습니다."; };
   $("go").onclick = () => run();

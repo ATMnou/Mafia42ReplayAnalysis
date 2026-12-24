@@ -497,20 +497,11 @@
           <!-- 모델 선택 -->
           <div class="field">
             <label for="model-select">분석 모델</label>
-            <select class="model-select" id="model-select">
-              <option value="google/gemma-4-31b-it:free">Gemma 4 31B IT (권장, 무료)</option>
-              <option value="google/gemma-4-31b-it">Gemma 4 31B IT (권장)</option>
-              <option value="google/gemma-3-27b-it">Gemma 3 27B IT</option>
-              <option value="~google/gemini-flash-latest">Gemini Flash Latest</option>
-              <option value="~anthropic/claude-haiku-latest">Claude Haiku Latest</option>
-              <option value="~openai/gpt-mini-latest">OpenAI GPT Mini Latest</option>
-              <option value="~moonshotai/kimi-latest">MoonshotAI Kimi Latest</option>
-              <option value="inception/mercury-2">Inception Mercury 2</option>
-              <option value="meta-llama/llama-4-scout">Meta LLaMA 4 Scout</option>
-              <option value="qwen/qwen3.5-27b">Qwen 3.5 27B</option>
-              <option value="openai/gpt-oss-20b">OpenAI GPT OSS 20B</option>
-              <option value="openai/gpt-oss-20b:free">OpenAI GPT OSS 20B (무료)</option>
-            </select>
+            <select class="model-select" id="model-select"></select>
+            <div class="input-wrap">
+              <input type="text" id="custom-model-input" placeholder="예: anthropic/claude-haiku-5.5" aria-label="모델 ID 직접 입력" autocomplete="off" spellcheck="false" hidden />
+            </div>
+            <p class="help-text">괄호 안은 100만 토큰당 입력 / 출력 가격입니다. 목록에 없는 모델은 "직접 입력…"에서 <a href="https://openrouter.ai/models" target="_blank">OpenRouter 모델 ID</a>를 넣으세요.</p>
             <p class="help-text">무료 모델은 OpenRouter 정책에 따라 하루 50회, 10달러 이상 충전 시 하루 1,000회까지 사용 가능합니다.</p>
           </div>
 
@@ -564,6 +555,7 @@
       <span id="toast-msg"></span>
     </div>
 
+    <script src="models.js"></script>
     <script src="options.js"></script>
   </body>
 </html>
